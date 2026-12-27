@@ -9,13 +9,19 @@ async function bible(m,route){
   $('title').textContent=book?book[0]+(c?' '+(+c+1):''):'الكتاب المقدس';
   if(!book){
     readingBox(m);
-    let grid;BOOKS.forEach((x,n)=>{if(n===0||n===NT){m.append(el('h2',n?'العهد الجديد':'العهد القديم'));grid=el('div','','grid');m.append(grid)}
-      {const k=Object.keys(readLog()).filter(y=>y.startsWith(n+'/')).length;
-        grid.append(btn(x[0]+(k?` (${k}/${x[1]})`:''),'card'+(k===x[1]?' done':''),go('b/'+n)))}});
+    let shelf;BOOKS.forEach((x,n)=>{
+      const g=GROUPS.findIndex(q=>q[0]===n);
+      if(g>=0){if(n===0||n===NT)m.append(el('h2',n?'العهد الجديد':'العهد القديم'));
+        m.append(el('strong',GROUPS[g][1]));shelf=el('div','','shelf');m.append(shelf)}
+      const k=Object.keys(readLog()).filter(y=>y.startsWith(n+'/')).length;
+      const t=btn('','spine',go('b/'+n));t.append(el('span',x[0].replace(/[\u064B-\u065F\u0670]/g,'').replace(/^(سفر|رسالة|رساله|[إأا]نجيل|ال[رٱا]سالة)\s+/,'').replace(/(بولس )?الرسول |بولس |[إا]لى أهل |[إا]لى | اللاهوتي/g,'')));
+      t.style.height=150+Math.min(x[1],60)+'px';
+      t.style.setProperty('--h',[355,25,42,145,190,215,265,320,5,280][GROUPS.filter(q=>q[0]<=n).length-1]);
+      t.style.setProperty('--f',k/x[1]*100+'%');t.title=x[0];shelf.append(t)});
     m.append(el('h2','مراجع (موقع الأنبا تكلا)'),...REFS.map(link));
     return;
   }
-  if(c===undefined){const g=el('div','','chapters');for(let n=0;n<book[1];n++)g.append(btn(n+1,'card'+(readLog()[`${b}/${n}`]?' done':''),go(`b/${b}/${n}`)));m.append(btn('كل الأسفار','finish',go('b')),g);return}
+  if(c===undefined){const g=el('div','','chapters');const n0=Object.keys(readLog()).filter(y=>y.startsWith(b+'/')).length;const ring=el('div',`${n0}/${book[1]}`,'ring');ring.style.setProperty('--p',n0/book[1]*360+'deg');for(let n=0;n<book[1];n++)g.append(btn(n+1,'card'+(readLog()[`${b}/${n}`]?' done':''),go(`b/${b}/${n}`)));m.append(btn('كل الأسفار','finish',go('b')),ring,g);return}
   const [data,tafseer]=await Promise.all([getJSON(`bible/${b}.json`),getJSON(`tafseer/${b}.json`)]);
   if(location.hash.slice(1)!==route)return;
   if(!data){m.append(el('p','تعذر تحميل السفر، تأكد من الاتصال بالإنترنت.'));return}
@@ -56,3 +62,4 @@ function readingBox(m){
   const last=load('last');if(last)box.append(btn('متابعة من آخر مكان','finish',()=>location.hash=last));
   m.append(box);
 }
+const GROUPS=[[0, "التوراة"], [5, "الأسفار التاريخية"], [20, "الشعر والحكمة"], [27, "الأنبياء"], [46, "المكابيين"], [48, "الأناجيل"], [52, "أعمال الرسل"], [53, "رسائل بولس"], [67, "الرسائل الجامعة"], [74, "الرؤيا"]];
