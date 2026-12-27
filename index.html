@@ -1,0 +1,16 @@
+<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>الأجبية</title>
+<link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" href="icon-192.png"><meta name="theme-color" content="#6e1f1f">
+<style>
+:root{--bg:#fbf6ea;--fg:#2b2118;--ac:#8a2626;--card:#fff;--fs:21px}
+.dark{--bg:#161210;--fg:#eee4d2;--ac:#e8c56a;--card:#241d19}
+body{margin:0;background:var(--bg);color:var(--fg);font-family:"Amiri","Traditional Arabic",serif}
+header{position:sticky;top:0;background:var(--card);padding:calc(8px + env(safe-area-inset-top)) 12px 8px;display:flex;gap:8px;align-items:center}
+header b{flex:1;color:var(--ac);font-size:22px}
+button,select{font:inherit;background:var(--card);color:var(--fg);border:1px solid var(--ac);border-radius:8px;padding:4px 10px}
+main{max-width:700px;margin:auto;padding:16px;font-size:var(--fs);line-height:2}
+.hour{display:block;width:100%;margin:10px 0;padding:14px;font-size:22px}.now{background:var(--ac);color:var(--bg)}
+h2{color:var(--ac);text-align:center;scroll-margin-top:70px;font-size:1.15em}p{white-space:pre-line}select{width:100%}
+</style></head><body>
+<header><b id="title">الأجبية</b><button id="home">الساعات</button><button id="minus" aria-label="تصغير الخط">أ-</button><button id="plus" aria-label="تكبير الخط">أ+</button><button id="theme" aria-label="الوضع الليلي">◐</button></header>
+<main id="main"></main><script src="data.js"></script><script src="app.js"></script></body></html>
