@@ -15,13 +15,20 @@ function render(){
   if(i===''||!hour){$('title').textContent='الأجبية';
     HOURS.forEach((x,n)=>{const b=el('button','صلاة '+x.name,'hour'+(n===current()?' now':''));b.onclick=()=>location.hash=n;m.append(b)});return}
   $('title').textContent='صلاة '+hour.name;
-  const toc=el('select','');toc.append(el('option','الفهرس…'));m.append(toc);
+  let box=null;
   hour.blocks.forEach(([type,text],n)=>{
-    const e=el(type==='h'?'h2':'p',type==='b'?'':text);
+    if(type==='h'){
+      box=null;
+      if(n===0)return;
+      const next=hour.blocks[n+1];
+      if(!next||next[0]==='h'){m.append(el('h2',text));return}
+      const d=el('details',''), s=el('summary','');
+      s.append(el('span',text),el('span','✚','cross'));
+      box=el('div','');d.append(s,box);m.append(d);return;
+    }
+    const e=el('p',type==='b'?'':text);
     if(type==='b')e.append(el('strong',text));
-    if(type==='h'){e.id='s'+n;const o=el('option',text);o.value=e.id;toc.append(o)}
-    m.append(e)});
-  toc.onchange=()=>{$(toc.value)?.scrollIntoView();toc.selectedIndex=0};
+    (box||m).append(e)});
 }
 addEventListener('hashchange',render); render();
 if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js');
