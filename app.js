@@ -39,17 +39,19 @@ function home(m){
   $('title').textContent='قبطي';
   const c=current(), d=done(), h=new Date().getHours();
   m.append(el('p',h>=4&&h<12?'صباح الخير ✝':'مساء الخير ✝'));
-  const hero=el('button','','hero');hero.append(el('span','صلاة الوقت الحالي'),el('big','صلاة '+HOURS[c].name),el('span','اضغط لتبدأ'));
-  hero.onclick=()=>location.hash=c;
-  const bar=el('progress','');bar.max=HOURS.length;bar.value=d.length;
-  const grid=el('div','','grid');
-  HOURS.forEach((x,n)=>{const b=el('button','','card'+(n===c?' now':'')+(d.includes(n)?' done':''));
-    b.style.animationDelay=n*60+'ms';
-    b.append(el('span',x.name),el('small',INFO[n]+(d.includes(n)?' ✓':'')));
-    b.onclick=()=>location.hash=n;grid.append(b)});
   const bb=el('button','الكتاب المقدس','hero');bb.onclick=()=>location.hash='b';
   m.append(bb);readingBox(m);
-  m.append(el('h2','الأجبية'),hero,el('p',`صلوات النهارده: ${d.length} من ${HOURS.length}`),bar,grid);
+  m.append(el('h2','الأجبية'));
+  const dial=el('div','','dial'), mid=el('button','','mid');let sel=c;
+  dial.style.setProperty('--p',d.length/HOURS.length*360+'deg');
+  const nodes=HOURS.map((x,n)=>{const b=el('button',x.name,'node'+(d.includes(n)?' done':''));
+    const t=n/HOURS.length*2*Math.PI;
+    b.style.left=50+39*Math.sin(t)+'%';b.style.top=50-39*Math.cos(t)+'%';
+    b.onclick=()=>{sel===n?location.hash=n:pick(n)};dial.append(b);return b});
+  function pick(n){sel=n;nodes.forEach((b,k)=>b.classList.toggle('sel',k===n));
+    mid.textContent='';mid.append(el('span','✝'),el('strong',HOURS[n].name),el('small',INFO[n]),el('small',d.includes(n)?'✓ تمت':'ادخل للصلاة'))}
+  mid.onclick=()=>location.hash=sel;dial.append(mid);pick(c);
+  m.append(el('p',`صلوات النهارده: ${d.length} من ${HOURS.length}`),dial);
 }
 addEventListener('hashchange',render); render();
 document.body.classList.toggle('plain',load('plain')==='1');
