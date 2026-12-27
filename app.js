@@ -12,8 +12,7 @@ function current(){const h=new Date().getHours();let best=HOURS.findIndex(x=>x.h
 function render(){
   const m=$('main'), i=location.hash.slice(1), hour=HOURS[i];
   m.textContent=''; window.scrollTo(0,0);
-  if(i===''||!hour){$('title').textContent='الأجبية';
-    HOURS.forEach((x,n)=>{const b=el('button','صلاة '+x.name,'hour'+(n===current()?' now':''));b.onclick=()=>location.hash=n;m.append(b)});return}
+  if(i===''||!hour){home(m);return}
   $('title').textContent='صلاة '+hour.name;
   let box=null;
   hour.blocks.forEach(([type,text],n)=>{
@@ -29,6 +28,37 @@ function render(){
     const e=el('p',type==='b'?'':text);
     if(type==='b')e.append(el('strong',text));
     (box||m).append(e)});
+  const f=el('button','','finish'), paint=()=>f.textContent=done().includes(+i)?'✓ صليتها النهارده':'أتممت الصلاة';
+  f.onclick=()=>{const d=done(), k=d.indexOf(+i);k<0?d.push(+i):d.splice(k,1);save('done',JSON.stringify({day:new Date().toDateString(),d}));paint()};
+  paint();m.append(f);
+}
+const INFO=[['🌅','6 صباحًا'],['🕘','9 صباحًا'],['☀️','12 ظهرًا'],['🕒','3 عصرًا'],['🌇','5 مساءً'],['🌙','6 مساءً'],['✨','ستار الظلمة'],['🌌','منتصف الليل']];
+function done(){try{const x=JSON.parse(load('done'));return x.day===new Date().toDateString()?x.d:[]}catch(e){return[]}}
+function home(m){
+  $('title').textContent='الأجبية';
+  const c=current(), d=done(), h=new Date().getHours();
+  m.append(el('p',h>=4&&h<12?'صباح الخير ✝':'مساء الخير ✝'));
+  const hero=el('button','','hero');hero.append(el('span','صلاة الوقت الحالي'),el('big','صلاة '+HOURS[c].name),el('span','اضغط لتبدأ'));
+  hero.onclick=()=>location.hash=c;
+  const bar=el('progress','');bar.max=HOURS.length;bar.value=d.length;
+  const grid=el('div','','grid');
+  HOURS.forEach((x,n)=>{const b=el('button','','card'+(n===c?' now':'')+(d.includes(n)?' done':''));
+    b.style.animationDelay=n*60+'ms';
+    b.append(el('i',d.includes(n)?'✅':INFO[n][0]),el('span',x.name),el('small',INFO[n][1]));
+    b.onclick=()=>location.hash=n;grid.append(b)});
+  m.append(hero,el('p',`صلوات النهارده: ${d.length} من ${HOURS.length}`),bar,grid);
 }
 addEventListener('hashchange',render); render();
-if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js');
+document.body.classList.toggle('plain',load('plain')==='1');
+$('bg').onclick=()=>save('plain',document.body.classList.toggle('plain')?'1':'0');
+let d0=0,s0=0;
+const dist=t=>Math.hypot(t[0].clientX-t[1].clientX,t[0].clientY-t[1].clientY);
+addEventListener('touchstart',e=>{if(e.touches.length===2){d0=dist(e.touches);s0=size}},{passive:true});
+addEventListener('touchmove',e=>{if(e.touches.length===2&&d0){e.preventDefault();setSize(Math.round(s0*dist(e.touches)/d0))}},{passive:false});
+addEventListener('touchend',e=>{if(e.touches.length<2)d0=0});
+addEventListener('gesturestart',e=>e.preventDefault());
+if('serviceWorker' in navigator){
+  const had=navigator.serviceWorker.controller;
+  if(had)navigator.serviceWorker.addEventListener('controllerchange',()=>location.reload(),{once:true});
+  navigator.serviceWorker.register('sw.js',{updateViaCache:'none'});
+}
