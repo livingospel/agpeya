@@ -8,13 +8,14 @@ async function bible(m,route){
   const [,b,c]=route.split('/'), go=h=>()=>location.hash=h, book=BOOKS[b];
   $('title').textContent=book?book[0]+(c?' '+(+c+1):''):'الكتاب المقدس';
   if(!book){
-    const last=load('last');if(last)m.append(btn('متابعة القراءة','hero',go(last)));
+    readingBox(m);
     let grid;BOOKS.forEach((x,n)=>{if(n===0||n===NT){m.append(el('h2',n?'العهد الجديد':'العهد القديم'));grid=el('div','','grid');m.append(grid)}
-      grid.append(btn(x[0],'card',go('b/'+n)))});
+      {const k=Object.keys(readLog()).filter(y=>y.startsWith(n+'/')).length;
+        grid.append(btn(x[0]+(k?` (${k}/${x[1]})`:''),'card'+(k===x[1]?' done':''),go('b/'+n)))}});
     m.append(el('h2','مراجع (موقع الأنبا تكلا)'),...REFS.map(link));
     return;
   }
-  if(c===undefined){const g=el('div','','chapters');for(let n=0;n<book[1];n++)g.append(btn(n+1,'card',go(`b/${b}/${n}`)));m.append(btn('كل الأسفار','finish',go('b')),g);return}
+  if(c===undefined){const g=el('div','','chapters');for(let n=0;n<book[1];n++)g.append(btn(n+1,'card'+(readLog()[`${b}/${n}`]?' done':''),go(`b/${b}/${n}`)));m.append(btn('كل الأسفار','finish',go('b')),g);return}
   const [data,tafseer]=await Promise.all([getJSON(`bible/${b}.json`),getJSON(`tafseer/${b}.json`)]);
   if(location.hash.slice(1)!==route)return;
   if(!data){m.append(el('p','تعذر تحميل السفر، تأكد من الاتصال بالإنترنت.'));return}
@@ -33,9 +34,25 @@ async function bible(m,route){
       box.append(copy,note);p.after(box);
     };
     m.append(p)});
+  const key=`${b}/${c}`, mark=btn('','finish',()=>{const x=readLog();x[key]?delete x[key]:x[key]=dayKey(new Date());save('read',JSON.stringify(x));paint()});
+  const paint=()=>mark.textContent=readLog()[key]?'✓ تمت قراءته':'قرأت هذا الأصحاح';
+  paint();m.append(mark);
   const nav=el('div','','grid');
   if(+c>0)nav.append(btn('الأصحاح السابق','card',go(`b/${b}/${+c-1}`)));
   nav.append(btn('كل الأصحاحات','card',go('b/'+b)));
   if(+c<book[1]-1)nav.append(btn('الأصحاح التالي','card',go(`b/${b}/${+c+1}`)));
   m.append(nav);
+}
+const readLog=()=>store('read');
+const dayKey=d=>d.toDateString();
+function readingBox(m){
+  const log=readLog(), keys=Object.keys(log), total=BOOKS.reduce((n,x)=>n+x[1],0);
+  const days=new Set(Object.values(log)), d=new Date();
+  if(!days.has(dayKey(d)))d.setDate(d.getDate()-1);
+  let streak=0;while(days.has(dayKey(d))){streak++;d.setDate(d.getDate()-1)}
+  const today=Object.values(log).filter(x=>x===dayKey(new Date())).length;
+  const box=el('div','','panel'), bar=el('progress','');bar.max=total;bar.value=keys.length;
+  box.append(el('strong','متابعة قراءاتي'),el('p',`قرأت النهارده: ${today} أصحاح\nأيام متتالية: ${streak}\nالإجمالي: ${keys.length} من ${total} (${(keys.length/total*100).toFixed(1)}%)`),bar);
+  const last=load('last');if(last)box.append(btn('متابعة من آخر مكان','finish',()=>location.hash=last));
+  m.append(box);
 }

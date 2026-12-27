@@ -1,4 +1,4 @@
-# الأجبية
+# قبطي
 
 تطبيق ويب يعمل بدون إنترنت. ارفع كل الملفات في جذر المستودع، ثم Settings > Pages > Deploy from a branch > main / (root).
 
