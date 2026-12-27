@@ -12,6 +12,7 @@ function current(){const h=new Date().getHours();let best=HOURS.findIndex(x=>x.h
 function render(){
   const m=$('main'), i=location.hash.slice(1), hour=HOURS[i];
   m.textContent=''; window.scrollTo(0,0);
+  if(i==='b'||i.startsWith('b/')){bible(m,i);return}
   if(i===''||!hour){home(m);return}
   $('title').textContent='صلاة '+hour.name;
   let box=null;
@@ -32,7 +33,7 @@ function render(){
   f.onclick=()=>{const d=done(), k=d.indexOf(+i);k<0?d.push(+i):d.splice(k,1);save('done',JSON.stringify({day:new Date().toDateString(),d}));paint()};
   paint();m.append(f);
 }
-const INFO=[['🌅','6 صباحًا'],['🕘','9 صباحًا'],['☀️','12 ظهرًا'],['🕒','3 عصرًا'],['🌇','5 مساءً'],['🌙','6 مساءً'],['✨','ستار الظلمة'],['🌌','منتصف الليل']];
+const INFO=['6 صباحًا','9 صباحًا','12 ظهرًا','3 عصرًا','5 مساءً','6 مساءً','ستار الظلمة','منتصف الليل'];
 function done(){try{const x=JSON.parse(load('done'));return x.day===new Date().toDateString()?x.d:[]}catch(e){return[]}}
 function home(m){
   $('title').textContent='الأجبية';
@@ -44,9 +45,10 @@ function home(m){
   const grid=el('div','','grid');
   HOURS.forEach((x,n)=>{const b=el('button','','card'+(n===c?' now':'')+(d.includes(n)?' done':''));
     b.style.animationDelay=n*60+'ms';
-    b.append(el('i',d.includes(n)?'✅':INFO[n][0]),el('span',x.name),el('small',INFO[n][1]));
+    b.append(el('span',x.name),el('small',INFO[n]+(d.includes(n)?' ✓':'')));
     b.onclick=()=>location.hash=n;grid.append(b)});
-  m.append(hero,el('p',`صلوات النهارده: ${d.length} من ${HOURS.length}`),bar,grid);
+  const bb=el('button','الكتاب المقدس','hero');bb.onclick=()=>location.hash='b';
+  m.append(bb,el('h2','الأجبية'),hero,el('p',`صلوات النهارده: ${d.length} من ${HOURS.length}`),bar,grid);
 }
 addEventListener('hashchange',render); render();
 document.body.classList.toggle('plain',load('plain')==='1');
