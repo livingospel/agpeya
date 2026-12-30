@@ -37,7 +37,7 @@ async function bible(m,route){
       const copy=btn('نسخ الآية','',()=>navigator.clipboard?.writeText(`${text} (${book[0]} ${+c+1}:${v})`).then(()=>copy.textContent='✓ تم النسخ'));
       const note=el('textarea','');note.placeholder='تأملاتي على الآية…';note.value=store('notes')[id]||'';
       note.oninput=()=>{const x=store('notes');x[id]=note.value;save('notes',JSON.stringify(x))};
-      box.append(copy,note);p.after(box);
+      box.append(copy,btn('شارك في المجتمع','',()=>{draft.verse=`${text} (${book[0]} ${+c+1}${v?':'+v:''})`.slice(0,3000);location.hash='s'}),note);p.after(box);
     };
     m.append(p)});
   const key=`${b}/${c}`, mark=btn('','finish',()=>{const x=readLog();x[key]?delete x[key]:x[key]=dayKey(new Date());save('read',JSON.stringify(x));paint()});

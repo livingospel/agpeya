@@ -1,5 +1,5 @@
 const $=id=>document.getElementById(id), root=document.documentElement;
-const save=(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}}, load=k=>{try{return localStorage.getItem(k)}catch(e){return null}};
+const save=(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}window.onSave?.(k)}, load=k=>{try{return localStorage.getItem(k)}catch(e){return null}};
 let size=+load('size')||21;
 const setSize=n=>{size=Math.min(36,Math.max(16,n));root.style.setProperty('--fs',size+'px');save('size',size)};
 setSize(size); root.classList.toggle('dark',load('dark')==='1');
@@ -12,6 +12,7 @@ function current(){const h=new Date().getHours();let best=HOURS.findIndex(x=>x.h
 function render(){
   const m=$('main'), i=location.hash.slice(1), hour=HOURS[i];
   m.textContent=''; window.scrollTo(0,0);
+  if(i==='s'){social(m);return}
   if(i==='b'||i.startsWith('b/')){bible(m,i);return}
   if(i===''||!hour){home(m);return}
   $('title').textContent='صلاة '+hour.name;
@@ -41,7 +42,7 @@ function home(m){
   m.append(el('p',h>=4&&h<12?'صباح الخير ✝':'مساء الخير ✝'));
   const bb=el('button','الكتاب المقدس','hero');bb.onclick=()=>location.hash='b';
   m.append(bb);readingBox(m);
-  m.append(el('h2','الأجبية'));
+  m.append(btn('المجتمع','hero',()=>location.hash='s'),el('h2','الأجبية'));
   const dial=el('div','','dial'), mid=el('button','','mid');let sel=c;
   dial.style.setProperty('--p',d.length/HOURS.length*360+'deg');
   const nodes=HOURS.map((x,n)=>{const b=el('button',x.name,'node'+(d.includes(n)?' done':''));
