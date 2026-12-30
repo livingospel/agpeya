@@ -12,6 +12,7 @@ function current(){const h=new Date().getHours();let best=HOURS.findIndex(x=>x.h
 function render(){
   const m=$('main'), i=location.hash.slice(1), hour=HOURS[i];
   m.textContent=''; window.scrollTo(0,0);
+  if(i==='c'){if(window.calendarPage)calendarPage(m);return}
   if(i==='s'){
     if(window.social)social(m);
     else m.append(el('p','ملف social.js مش متحمّل. تأكد إنك رفعت social.js و firebase-config.js و index.html الجديد في الصفحة الرئيسية للمستودع.'));
@@ -48,6 +49,7 @@ function home(m){
   const section=(key,title,box)=>{const b=btn('','hero toggle',()=>{box.hidden=!box.hidden;save(key,box.hidden?'0':'1');paint()});
     const paint=()=>{b.textContent=title+(box.hidden?'  ✚':'  ✕');b.setAttribute('aria-expanded',!box.hidden)};
     box.hidden=load(key)!=='1';paint();m.append(b,box)};
+  if(window.calendarCard)m.append(calendarCard());
   section('openBible','الكتاب المقدس',bible_);
   bible(bible_,'b');$('title').textContent='قبطي';
   section('openAgpeya','الأجبية',agpeya);
