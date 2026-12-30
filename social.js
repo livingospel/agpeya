@@ -22,6 +22,7 @@ function gate(...items){
 }
 async function onUser(u){
   me=u;profile=null;synced=false;stopFeed?.();
+  if(!u&&load('nick')){save('nick','');if(!location.hash)render()}
   if(!u){
     const err=el('p','');
     gate(el('p','سجّل بحساب جوجل علشان نحفظ قراءاتك ونتواصل مع بعض'),btn('الدخول بحساب Google','finish',()=>
@@ -31,14 +32,14 @@ async function onUser(u){
   try{
     const snap=await FB.getDoc(FB.doc(FB.db,'users',u.uid));
     if(!snap.exists())return askName();
-    profile=snap.data();await ready();
+    profile=snap.data();save('nick',profile.name);await ready();
   }catch(e){fbError='تعذر الوصول لقاعدة البيانات ('+(e.code||e.message)+'). تأكد إنك عملت Firestore ونشرت الـRules.';gate();render()}
 }
 function askName(){
   const input=el('input','');input.maxLength=20;input.placeholder='اسمك المستعار';input.value=profile?.name||'';
   gate(el('p','تحب نناديك بإيه؟'),input,btn('حفظ','finish',async()=>{
     const name=input.value.trim();if(name.length<2)return;
-    await FB.setDoc(FB.doc(FB.db,'users',me.uid),{name});profile={name};await ready();
+    await FB.setDoc(FB.doc(FB.db,'users',me.uid),{name});profile={name};save('nick',name);await ready();
   }));
 }
 async function ready(){
