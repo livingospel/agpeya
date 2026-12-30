@@ -42,10 +42,15 @@ function done(){try{const x=JSON.parse(load('done'));return x.day===new Date().t
 function home(m){
   $('title').textContent='قبطي';
   const c=current(), d=done(), h=new Date().getHours();
-  m.append(el('p',h>=4&&h<12?'صباح الخير ✝':'مساء الخير ✝'));
-  const bb=el('button','الكتاب المقدس','hero');bb.onclick=()=>location.hash='b';
-  m.append(bb);readingBox(m);
-  m.append(btn('المجتمع','hero',()=>location.hash='s'),el('h2','الأجبية'));
+  const nick=load('nick');
+  m.append(el('p',(h>=4&&h<12?'صباح الخير':'مساء الخير')+(nick?' يا '+nick:'')+' ✝'));
+  const bible_=el('div',''), agpeya=el('div','');
+  const section=(key,title,box)=>{const b=btn('','hero toggle',()=>{box.hidden=!box.hidden;save(key,box.hidden?'0':'1');paint()});
+    const paint=()=>{b.textContent=title+(box.hidden?'  ✚':'  ✕');b.setAttribute('aria-expanded',!box.hidden)};
+    box.hidden=load(key)!=='1';paint();m.append(b,box)};
+  section('openBible','الكتاب المقدس',bible_);
+  bible(bible_,'b');$('title').textContent='قبطي';
+  section('openAgpeya','الأجبية',agpeya);
   const dial=el('div','','dial'), mid=el('button','','mid');let sel=c;
   dial.style.setProperty('--p',d.length/HOURS.length*360+'deg');
   const nodes=HOURS.map((x,n)=>{const b=el('button',x.name,'node'+(d.includes(n)?' done':''));
@@ -55,7 +60,8 @@ function home(m){
   function pick(n){sel=n;nodes.forEach((b,k)=>b.classList.toggle('sel',k===n));
     mid.textContent='';mid.append(el('span','✝'),el('strong',HOURS[n].name),el('small',INFO[n]),el('small',d.includes(n)?'✓ تمت':'ادخل للصلاة'))}
   mid.onclick=()=>location.hash=sel;dial.append(mid);pick(c);
-  m.append(el('p',`صلوات النهارده: ${d.length} من ${HOURS.length}`),dial);
+  agpeya.append(el('p',`صلوات النهارده: ${d.length} من ${HOURS.length}`),dial);
+  m.append(btn('المجتمع','hero',()=>location.hash='s'));
 }
 addEventListener('hashchange',render); render();
 document.body.classList.toggle('plain',load('plain')==='1');
