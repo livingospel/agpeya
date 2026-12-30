@@ -52,6 +52,11 @@ progress{width:100%;accent-color:var(--ac)}
 .gate{position:fixed;inset:0;z-index:20;background:var(--bg);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:24px;text-align:center;font-size:20px}
 input{font:inherit;padding:8px;text-align:center;border:1px solid var(--ac);border-radius:8px}
 blockquote{margin:8px 0;padding:0 10px;border-inline-start:4px solid var(--ac)}.hero{margin:10px 0}
+.cal span{display:block;font-size:.85em}
+.month{display:flex;justify-content:space-between;align-items:center}
+.days{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;text-align:center;margin-top:10px}
+.days i{display:block}.days button{padding:2px;line-height:1.3}.days small{display:block;font-size:.5em;opacity:.7}
+.days .fast{background:color-mix(in srgb,var(--ac) 25%,var(--card))}.days .feast{border:3px solid #c9971f}.days .today{outline:3px solid #2f7d46}
 </style></head><body>
 <header><b id="title">قبطي</b><button id="home">الرئيسية</button><button id="minus" aria-label="تصغير الخط">أ-</button><button id="plus" aria-label="تكبير الخط">أ+</button><button id="bg" aria-label="خلفية الصلبان">✥</button><button id="theme" aria-label="الوضع الليلي">◐</button></header>
-<main id="main"></main><script src="data.js"></script><script src="firebase-config.js"></script><script src="social.js"></script><script src="bible.js"></script><script src="app.js"></script></body></html>
+<main id="main"></main><script src="data.js"></script><script src="firebase-config.js"></script><script src="social.js"></script><script src="calendar.js"></script><script src="bible.js"></script><script src="app.js"></script></body></html>
