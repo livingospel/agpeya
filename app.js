@@ -12,7 +12,10 @@ function current(){const h=new Date().getHours();let best=HOURS.findIndex(x=>x.h
 function render(){
   const m=$('main'), i=location.hash.slice(1), hour=HOURS[i];
   m.textContent=''; window.scrollTo(0,0);
-  if(i==='s'){social(m);return}
+  if(i==='s'){
+    if(window.social)social(m);
+    else m.append(el('p','ملف social.js مش متحمّل. تأكد إنك رفعت social.js و firebase-config.js و index.html الجديد في الصفحة الرئيسية للمستودع.'));
+    return}
   if(i==='b'||i.startsWith('b/')){bible(m,i);return}
   if(i===''||!hour){home(m);return}
   $('title').textContent='صلاة '+hour.name;
